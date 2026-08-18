@@ -272,7 +272,7 @@ export const ProjectsSection = () => {
         className="mt-[30px] flex justify-center md:mt-[60px]"
       >
         <Link
-          to="/projects"
+          to="/the-waterfront"
           className="
             group inline-flex items-center gap-[6px]
             rounded-[9px] bg-card-green
