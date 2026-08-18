@@ -31,9 +31,10 @@ export function NewsletterCard({ className = "" }: { className?: string }) {
         },
         body: JSON.stringify({
           access_key: key,
-          email,
-          subject: "New Newsletter Subscription",
-          message: `Please subscribe ${email} to the Kalamangala newsletter.`,
+          from_name: "Kalamangala",
+          subject: `New Newsletter Subscription - ${email}`,
+          "Subscriber Email": email,
+          "Subscription Source": "Blog Post Sidebar",
         }),
       });
 

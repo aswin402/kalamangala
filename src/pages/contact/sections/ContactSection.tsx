@@ -90,11 +90,13 @@ export const ContactSection = () => {
         },
         body: JSON.stringify({
           access_key: key,
-          name,
-          email,
-          phone,
-          message,
-          subject: `New Gated Community Enquiry from ${name}`,
+          from_name: "Kalamangala",
+          subject: `New Gated Community Enquiry - ${name}`,
+          "Full Name": name,
+          "Phone Number": phone,
+          "Email Address": email,
+          "Message": message,
+          "Enquiry Source": "Website Contact Page",
         }),
       });
 
