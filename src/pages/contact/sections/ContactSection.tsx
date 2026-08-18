@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { toast } from "@/store/useToastStore";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -58,6 +59,7 @@ const socialLinks = [
 ];
 
 export const ContactSection = () => {
+  const navigate = useNavigate();
   const sectionRef = useRef<HTMLElement>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -108,6 +110,7 @@ export const ContactSection = () => {
         setEmail("");
         setPhone("");
         setMessage("");
+        navigate("/thank-you");
       } else {
         toast.error("Submission Failed", result.message || "Something went wrong. Please try again.");
       }

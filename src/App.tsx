@@ -12,6 +12,7 @@ import {
   LocationPageSkeleton,
   BlogPageSkeleton,
   BlogPostPageSkeleton,
+  ThankYouPageSkeleton,
 } from "@/components/skeletons/PageSkeletons";
 import "./App.css";
 
@@ -24,6 +25,11 @@ const AboutPage = lazy(() =>
 );
 const ContactPage = lazy(() =>
   import("@/pages/contact/ContactPage").then((m) => ({ default: m.ContactPage }))
+);
+const ThankYouPage = lazy(() =>
+  import("@/pages/thank-you/ThankYouPage").then((m) => ({
+    default: m.ThankYouPage,
+  }))
 );
 const TheWaterfrontPage = lazy(() =>
   import("@/pages/projects/waterfront/TheWaterfrontPage").then((m) => ({
@@ -206,6 +212,10 @@ const router = createBrowserRouter(
         {
           path: "contact",
           element: withSkeleton(<ContactPage />, <ContactPageSkeleton />),
+        },
+        {
+          path: "thank-you",
+          element: withSkeleton(<ThankYouPage />, <ThankYouPageSkeleton />),
         },
         { path: "*", element: <Suspense><NotFoundPage /></Suspense> },
       ],

@@ -19,6 +19,7 @@ export { ErodeLuxuryLayoutsPage } from "./projects/erode-luxury-layouts/ErodeLux
 
 // Contact
 export { ContactPage } from "./contact/ContactPage";
+export { ThankYouPage } from "./thank-you/ThankYouPage";
 
 // Location
 export { LocationAdvantagePage } from "./location/LocationAdvantagePage";

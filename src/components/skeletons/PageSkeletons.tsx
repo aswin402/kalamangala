@@ -416,3 +416,19 @@ export function BlogPostPageSkeleton() {
     </SkeletonShell>
   );
 }
+
+/** Thank You page skeleton */
+export function ThankYouPageSkeleton() {
+  return (
+    <SkeletonShell>
+      <div className="mx-auto flex min-h-[70vh] max-w-[1020px] flex-col items-center justify-center px-5 pt-28 pb-16">
+        <Skeleton className="h-20 w-20 rounded-full" />
+        <Skeleton className="mt-6 h-6 w-40 rounded-md" />
+        <Skeleton className="mt-4 h-12 w-3/4 max-w-lg rounded-xl" />
+        <Skeleton className="mt-3 h-5 w-full max-w-md rounded-md" />
+        <Skeleton className="mt-10 h-64 w-full rounded-2xl" />
+      </div>
+    </SkeletonShell>
+  );
+}
+
