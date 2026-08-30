@@ -74,10 +74,12 @@ export async function fetchPublishedPosts(
   page: number = 0,
   pageSize: number = 6
 ): Promise<BlogPostUI[]> {
+  const now = new Date().toISOString();
   const { data, error } = await supabase
     .from(SUPABASE_TABLE.BLOG_POSTS)
     .select('*')
     .eq('published', true)
+    .lte('published_at', now)
     .order('published_at', { ascending: false })
     .range(page * pageSize, (page + 1) * pageSize - 1);
 
@@ -89,10 +91,12 @@ export async function fetchPublishedPosts(
 }
 
 export async function fetchPublishedPostsCount(): Promise<number> {
+  const now = new Date().toISOString();
   const { count, error } = await supabase
     .from(SUPABASE_TABLE.BLOG_POSTS)
     .select('*', { count: 'exact', head: true })
-    .eq('published', true);
+    .eq('published', true)
+    .lte('published_at', now);
 
   if (error || !count) {
     return 0;
@@ -102,11 +106,13 @@ export async function fetchPublishedPostsCount(): Promise<number> {
 }
 
 export async function fetchPostBySlug(slug: string): Promise<BlogPostUI | null> {
+  const now = new Date().toISOString();
   const { data, error } = await supabase
     .from(SUPABASE_TABLE.BLOG_POSTS)
     .select('*')
     .eq('slug', slug)
     .eq('published', true)
+    .lte('published_at', now)
     .single();
 
   if (error || !data) {

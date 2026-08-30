@@ -12,10 +12,16 @@ interface BlogPostFormProps {
   onSuccess: () => void;
 }
 
-const getInitialPublishDate = (isoString?: string | null) => {
+const getInitialPublishDateTime = (isoString?: string | null) => {
   if (isoString) {
     try {
-      return new Date(isoString).toISOString().split('T')[0];
+      const d = new Date(isoString);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hours = String(d.getHours()).padStart(2, '0');
+      const minutes = String(d.getMinutes()).padStart(2, '0');
+      return `${year}-${month}-${day}T${hours}:${minutes}`;
     } catch {
       // fallback to current date
     }
@@ -24,7 +30,9 @@ const getInitialPublishDate = (isoString?: string | null) => {
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  const hours = String(now.getHours()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
 };
 
 export function BlogPostForm({ post, onClose, onSuccess }: BlogPostFormProps): JSX.Element {
@@ -40,7 +48,7 @@ export function BlogPostForm({ post, onClose, onSuccess }: BlogPostFormProps): J
     thumbnail_url: post?.thumbnail_url || '',
     read_time_minutes: post?.read_time_minutes || 5,
     published: post?.published || false,
-    publish_date: getInitialPublishDate(post?.published_at),
+    publish_date_time: getInitialPublishDateTime(post?.published_at),
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string>(post?.thumbnail_url || '');
@@ -138,8 +146,8 @@ export function BlogPostForm({ post, onClose, onSuccess }: BlogPostFormProps): J
 
       let publishTimestamp: string | null = null;
       if (formData.published) {
-        if (formData.publish_date) {
-          publishTimestamp = new Date(`${formData.publish_date}T12:00:00.000Z`).toISOString();
+        if (formData.publish_date_time) {
+          publishTimestamp = new Date(formData.publish_date_time).toISOString();
         } else {
           publishTimestamp = new Date().toISOString();
         }
@@ -300,12 +308,12 @@ export function BlogPostForm({ post, onClose, onSuccess }: BlogPostFormProps): J
 
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-foreground">
-                    Publish Date
+                    Publish Date & Time
                   </label>
                   <input
-                    type="date"
-                    value={formData.publish_date}
-                    onChange={(e) => setFormData((p) => ({ ...p, publish_date: e.target.value }))}
+                    type="datetime-local"
+                    value={formData.publish_date_time}
+                    onChange={(e) => setFormData((p) => ({ ...p, publish_date_time: e.target.value }))}
                     className="w-full px-4 py-3 bg-background border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
@@ -314,32 +322,61 @@ export function BlogPostForm({ post, onClose, onSuccess }: BlogPostFormProps): J
                   <label className="block text-sm font-medium text-foreground">
                     Status
                   </label>
-                  <div className="flex items-center gap-2 h-[46px]">
-                    <button
-                      type="button"
-                      onClick={() => setFormData((p) => ({ ...p, published: true }))}
-                      className={`flex-1 h-full rounded-lg text-sm font-medium transition-all ${
-                        formData.published
-                          ? 'bg-green-500 text-white shadow-sm'
-                          : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                      }`}
-                    >
-                      Published
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFormData((p) => ({ ...p, published: false }))}
-                      className={`flex-1 h-full rounded-lg text-sm font-medium transition-all ${
-                        !formData.published
-                          ? 'bg-yellow-500 text-white shadow-sm'
-                          : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                      }`}
-                    >
-                      Draft
-                    </button>
-                  </div>
+                  {(() => {
+                    const isFuture = formData.publish_date_time
+                      ? new Date(formData.publish_date_time).getTime() > Date.now()
+                      : false;
+
+                    return (
+                      <div className="flex items-center gap-2 h-[46px]">
+                        <button
+                          type="button"
+                          onClick={() => setFormData((p) => ({ ...p, published: true }))}
+                          className={`flex-1 h-full rounded-lg text-xs sm:text-sm font-medium transition-all ${
+                            formData.published
+                              ? isFuture
+                                ? 'bg-blue-600 text-white shadow-sm'
+                                : 'bg-green-500 text-white shadow-sm'
+                              : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                          }`}
+                        >
+                          {isFuture ? 'Auto Publish' : 'Published'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFormData((p) => ({ ...p, published: false }))}
+                          className={`flex-1 h-full rounded-lg text-xs sm:text-sm font-medium transition-all ${
+                            !formData.published
+                              ? 'bg-yellow-500 text-white shadow-sm'
+                              : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                          }`}
+                        >
+                          Draft
+                        </button>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
+              {formData.published && formData.publish_date_time && new Date(formData.publish_date_time).getTime() > Date.now() && (
+                <div className="p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs text-blue-700">
+                  ⚡ <strong>Auto-Publish Scheduled:</strong> This post will automatically become live on{' '}
+                  <strong>
+                    {new Date(formData.publish_date_time).toLocaleDateString('en-IN', {
+                      month: 'short',
+                      day: '2-digit',
+                      year: 'numeric',
+                    })}
+                  </strong>{' '}
+                  at{' '}
+                  <strong>
+                    {new Date(formData.publish_date_time).toLocaleTimeString('en-IN', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </strong>. It will remain hidden from visitors until then.
+                </div>
+              )}
             </div>
 
             <div className="space-y-5">

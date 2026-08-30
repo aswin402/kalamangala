@@ -95,10 +95,12 @@ async function fetchBlogPosts(): Promise<BlogPost[]> {
 
   try {
     const supabase = createClient(supabaseUrl, supabaseAnonKey);
+    const now = new Date().toISOString();
     const { data, error } = await supabase
       .from('blog_posts')
       .select('slug, published_at, updated_at, created_at')
-      .eq('published', true);
+      .eq('published', true)
+      .lte('published_at', now);
 
     if (error) {
       console.error('Supabase query error:', error.message);

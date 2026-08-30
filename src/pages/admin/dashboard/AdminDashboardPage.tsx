@@ -241,24 +241,47 @@ export function AdminDashboardPage(): JSX.Element {
                         </span>
                       </td>
                       <td className="px-6 py-4">
-                        <span className="text-sm text-muted-foreground">
-                          {new Date(post.published_at || post.created_at).toLocaleDateString('en-IN', {
-                            day: '2-digit',
-                            month: 'short',
-                            year: 'numeric',
-                          })}
-                        </span>
+                        {(() => {
+                          const isScheduled = post.published && post.published_at && new Date(post.published_at).getTime() > Date.now();
+                          return (
+                            <div className="flex flex-col">
+                              <span className="text-sm text-muted-foreground">
+                                {new Date(post.published_at || post.created_at).toLocaleDateString('en-IN', {
+                                  day: '2-digit',
+                                  month: 'short',
+                                  year: 'numeric',
+                                })}
+                              </span>
+                              {isScheduled && (
+                                <span className="text-[11px] text-blue-600 font-medium mt-0.5">
+                                  Auto: {new Date(post.published_at!).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td className="px-6 py-4">
-                        <span
-                          className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                            post.published
-                              ? 'bg-green-100 text-green-700'
-                              : 'bg-yellow-100 text-yellow-700'
-                          }`}
-                        >
-                          {post.published ? 'Published' : 'Draft'}
-                        </span>
+                        {(() => {
+                          const isScheduled = post.published && post.published_at && new Date(post.published_at).getTime() > Date.now();
+                          return (
+                            <span
+                              className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${
+                                !post.published
+                                  ? 'bg-yellow-100 text-yellow-700'
+                                  : isScheduled
+                                  ? 'bg-blue-100 text-blue-700 font-semibold'
+                                  : 'bg-green-100 text-green-700'
+                              }`}
+                            >
+                              {!post.published
+                                ? 'Draft'
+                                : isScheduled
+                                ? 'Scheduled (Auto)'
+                                : 'Published'}
+                            </span>
+                          );
+                        })()}
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center justify-end gap-2">
