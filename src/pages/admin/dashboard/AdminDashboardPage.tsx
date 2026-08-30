@@ -99,7 +99,9 @@ export function AdminDashboardPage(): JSX.Element {
       if (sortField === 'header') {
         comparison = a.header.localeCompare(b.header);
       } else if (sortField === 'created_at') {
-        comparison = new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+        const timeA = new Date(a.published_at || a.created_at).getTime();
+        const timeB = new Date(b.published_at || b.created_at).getTime();
+        comparison = timeA - timeB;
       }
       return sortOrder === 'asc' ? comparison : -comparison;
     });
@@ -240,7 +242,7 @@ export function AdminDashboardPage(): JSX.Element {
                       </td>
                       <td className="px-6 py-4">
                         <span className="text-sm text-muted-foreground">
-                          {new Date(post.created_at).toLocaleDateString('en-IN', {
+                          {new Date(post.published_at || post.created_at).toLocaleDateString('en-IN', {
                             day: '2-digit',
                             month: 'short',
                             year: 'numeric',

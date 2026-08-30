@@ -12,6 +12,21 @@ interface BlogPostFormProps {
   onSuccess: () => void;
 }
 
+const getInitialPublishDate = (isoString?: string | null) => {
+  if (isoString) {
+    try {
+      return new Date(isoString).toISOString().split('T')[0];
+    } catch {
+      // fallback to current date
+    }
+  }
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
 export function BlogPostForm({ post, onClose, onSuccess }: BlogPostFormProps): JSX.Element {
   const [isLoading, setIsLoading] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
@@ -25,7 +40,7 @@ export function BlogPostForm({ post, onClose, onSuccess }: BlogPostFormProps): J
     thumbnail_url: post?.thumbnail_url || '',
     read_time_minutes: post?.read_time_minutes || 5,
     published: post?.published || false,
-    published_at: post?.published_at || '',
+    publish_date: getInitialPublishDate(post?.published_at),
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string>(post?.thumbnail_url || '');
@@ -121,6 +136,15 @@ export function BlogPostForm({ post, onClose, onSuccess }: BlogPostFormProps): J
         thumbnail_url = '';
       }
 
+      let publishTimestamp: string | null = null;
+      if (formData.published) {
+        if (formData.publish_date) {
+          publishTimestamp = new Date(`${formData.publish_date}T12:00:00.000Z`).toISOString();
+        } else {
+          publishTimestamp = new Date().toISOString();
+        }
+      }
+
       const postData = {
         header: formData.header,
         slug: formData.slug,
@@ -131,7 +155,7 @@ export function BlogPostForm({ post, onClose, onSuccess }: BlogPostFormProps): J
         thumbnail_url: thumbnail_url || null,
         read_time_minutes: formData.read_time_minutes,
         published: formData.published,
-        published_at: formData.published ? (formData.published_at || new Date().toISOString()) : null,
+        published_at: publishTimestamp,
       };
 
       if (post?.id) {
@@ -259,10 +283,10 @@ export function BlogPostForm({ post, onClose, onSuccess }: BlogPostFormProps): J
                 {errors.slug && <p className="text-xs text-red-600">{errors.slug}</p>}
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-foreground">
-                    Read Time (minutes)
+                    Read Time (mins)
                   </label>
                   <input
                     type="number"
@@ -276,16 +300,28 @@ export function BlogPostForm({ post, onClose, onSuccess }: BlogPostFormProps): J
 
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-foreground">
+                    Publish Date
+                  </label>
+                  <input
+                    type="date"
+                    value={formData.publish_date}
+                    onChange={(e) => setFormData((p) => ({ ...p, publish_date: e.target.value }))}
+                    className="w-full px-4 py-3 bg-background border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-foreground">
                     Status
                   </label>
-                  <div className="flex items-center gap-3 h-[50px]">
+                  <div className="flex items-center gap-2 h-[46px]">
                     <button
                       type="button"
                       onClick={() => setFormData((p) => ({ ...p, published: true }))}
-                      className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                      className={`flex-1 h-full rounded-lg text-sm font-medium transition-all ${
                         formData.published
-                          ? 'bg-green-500 text-white'
-                          : 'bg-muted text-muted-foreground'
+                          ? 'bg-green-500 text-white shadow-sm'
+                          : 'bg-muted text-muted-foreground hover:bg-muted/80'
                       }`}
                     >
                       Published
@@ -293,10 +329,10 @@ export function BlogPostForm({ post, onClose, onSuccess }: BlogPostFormProps): J
                     <button
                       type="button"
                       onClick={() => setFormData((p) => ({ ...p, published: false }))}
-                      className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                      className={`flex-1 h-full rounded-lg text-sm font-medium transition-all ${
                         !formData.published
-                          ? 'bg-yellow-500 text-white'
-                          : 'bg-muted text-muted-foreground'
+                          ? 'bg-yellow-500 text-white shadow-sm'
+                          : 'bg-muted text-muted-foreground hover:bg-muted/80'
                       }`}
                     >
                       Draft
