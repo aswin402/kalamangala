@@ -77,7 +77,15 @@ const fallbackBlogSlugs = [
   'residential-plots-in-coimbatore',
   'premium-community-living-in-erode',
   'sustainability-in-modern-living',
-  'premium-amenities-for-modern-living'
+  'premium-amenities-for-modern-living',
+  'land-for-sale-in-erode',
+  'top-construction-company',
+  'residential-plots-for-sale',
+  'residential-land-for-sale',
+  'top-ten-construction-companies',
+  'leading-construction-companies',
+  'top-construction-firms-tamil-nadu',
+  'luxury-home-builders-tamil-nadu'
 ];
 
 interface BlogPost {
