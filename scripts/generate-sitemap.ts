@@ -32,23 +32,44 @@ const currentDate = new Date().toISOString().split('T')[0];
 
 const staticPages = [
   { path: '', changefreq: 'daily', priority: '1.0' },
-  { path: 'about', changefreq: 'daily', priority: '0.9' },
-  { path: 'the-waterfront', changefreq: 'daily', priority: '0.9' },
-  { path: 'amenities', changefreq: 'daily', priority: '0.9' },
-  { path: 'location-advantage', changefreq: 'daily', priority: '0.9' },
-  { path: 'contact', changefreq: 'daily', priority: '0.9' },
-  { path: 'top-real-estate-contractors-in-tiruchengode', changefreq: 'daily', priority: '0.9' },
-  { path: 'real-estate-karur', changefreq: 'daily', priority: '0.9' },
-  { path: 'tiruppur-villa-gated-community-plots', changefreq: 'daily', priority: '0.9' },
-  { path: 'real-estate-plots-in-tamilnadu', changefreq: 'daily', priority: '0.9' },
-  { path: 'realestate-construction-company-erode', changefreq: 'daily', priority: '0.9' },
-  { path: 'residential-layouts-erode', changefreq: 'daily', priority: '0.9' },
-  { path: 'construction-company', changefreq: 'daily', priority: '0.9' },
-  { path: 'residential-plots-coimbatore', changefreq: 'daily', priority: '0.9' },
-  { path: 'blog', changefreq: 'daily', priority: '0.6' }
+  { path: 'about', changefreq: 'daily', priority: '0.8' },
+  { path: 'the-waterfront', changefreq: 'daily', priority: '0.8' },
+  { path: 'amenities', changefreq: 'daily', priority: '0.8' },
+  { path: 'location-advantage', changefreq: 'daily', priority: '0.8' },
+  { path: 'blog', changefreq: 'daily', priority: '0.8' },
+  { path: 'contact', changefreq: 'daily', priority: '0.8' },
+  { path: 'top-real-estate-contractors-in-tiruchengode', changefreq: 'daily', priority: '0.8' },
+  { path: 'real-estate-karur', changefreq: 'daily', priority: '0.8' },
+  { path: 'tiruppur-villa-gated-community-plots', changefreq: 'daily', priority: '0.8' },
+  { path: 'real-estate-plots-in-tamilnadu', changefreq: 'daily', priority: '0.8' },
+  { path: 'realestate-construction-company-erode', changefreq: 'daily', priority: '0.8' },
+  { path: 'residential-layouts-erode', changefreq: 'daily', priority: '0.8' },
+  { path: 'construction-company', changefreq: 'daily', priority: '0.8' },
+  { path: 'residential-plots-coimbatore', changefreq: 'daily', priority: '0.8' }
 ];
 
 const fallbackBlogSlugs = [
+  'premium-residential-plots-in-tamilnadu',
+  'residential-real-estate-solutions-in-tamil-nadu',
+  'gated-community-real-estate-in-karur',
+  'luxury-gated-community-in-coimbatore-what-should-homebuyers-look-for',
+  'top-construction-companies-in-tamil-nadu',
+  'real-estate-layouts-in-erode',
+  'corner-plots-sale-tamil-nadu-guide',
+  'real-estate-builders-tamil-nadu',
+  'expert-house-construction-erode',
+  'leading-home-developers-tamil-nadu',
+  'luxury-home-builders-tamil-nadu',
+  'top-construction-firms-tamil-nadu',
+  'real-estate-developers-in-erode',
+  'leading-construction-companies',
+  'top-ten-construction-companies',
+  'residential-land-for-sale',
+  'residential-plots-for-sale',
+  'top-construction-company',
+  'land-for-sale-in-erode',
+  'luxury-gated-community-in-coimbatore',
+  'top-rated-layouts-in-tamil-nadu',
   'trusted-building-firm-in-tiruppur',
   'quality-construction-company-in-namakkal',
   'top-property-and-real-estate-firm-in-karur',
@@ -73,19 +94,14 @@ const fallbackBlogSlugs = [
   'new-standard-living-tamilnadu',
   'top-construction-companies-in-erode',
   'luxury-home-developer',
-  'real-estate-developers-in-tamil-nadu/',
+  'real-estate-developers-in-tamil-nadu',
   'residential-plots-in-coimbatore',
   'premium-community-living-in-erode',
+  'investment-plots-erode',
+  'smart-communities-in-erode',
   'sustainability-in-modern-living',
   'premium-amenities-for-modern-living',
-  'land-for-sale-in-erode',
-  'top-construction-company',
-  'residential-plots-for-sale',
-  'residential-land-for-sale',
-  'top-ten-construction-companies',
-  'leading-construction-companies',
-  'top-construction-firms-tamil-nadu',
-  'luxury-home-builders-tamil-nadu'
+  'real-estate-land-and-plots-in-tamil-nadu'
 ];
 
 interface BlogPost {
@@ -164,7 +180,7 @@ async function generateSitemap() {
     <loc>${loc}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.8</priority>
+    <priority>0.6</priority>
   </url>\n`;
   });
 
