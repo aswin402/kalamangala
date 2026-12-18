@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import herovideo from "@/assets/homepage/herovideo.mp4";
+import heroPoster from "@/assets/homepage/herovideo-poster.webp";
 import brandImage from "@/assets/brand.png";
 
 export const HeroSection = () => {
@@ -386,11 +387,12 @@ export const HeroSection = () => {
           <video
             ref={videoInnerRef}
             src={herovideo}
+            poster={heroPoster}
             autoPlay
             loop
             muted
             playsInline
-            preload="auto"
+            preload="metadata"
             className="
               h-full
               w-full

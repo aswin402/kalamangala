@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import before from "../../../../assets/thewaterfront/before.png";
-import after from "../../../../assets/thewaterfront/after.png";
+import before from "../../../../assets/thewaterfront/before.webp";
+import after from "../../../../assets/thewaterfront/after.webp";
 
 export function MapViewSection() {
   const containerRef = useRef<HTMLDivElement>(null);

@@ -4,15 +4,15 @@ import { motion } from "framer-motion";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 
 import img1 from "../../../../assets/thewaterfront/img1.avif";
-import img2 from "../../../../assets/thewaterfront/img2.png";
-import img3 from "../../../../assets/thewaterfront/img3.png";
-import img4 from "../../../../assets/thewaterfront/img4.png";
-import img5 from "../../../../assets/thewaterfront/img5.png";
-import img6 from "../../../../assets/thewaterfront/img6.png";
-import img7 from "../../../../assets/thewaterfront/img7.png";
-import img8 from "../../../../assets/thewaterfront/img8.png";
-import img9 from "../../../../assets/thewaterfront/img9.png";
-import img10 from "../../../../assets/thewaterfront/img10.png";
+import img2 from "../../../../assets/thewaterfront/img2.webp";
+import img3 from "../../../../assets/thewaterfront/img3.webp";
+import img4 from "../../../../assets/thewaterfront/img4.webp";
+import img5 from "../../../../assets/thewaterfront/img5.webp";
+import img6 from "../../../../assets/thewaterfront/img6.webp";
+import img7 from "../../../../assets/thewaterfront/img7.webp";
+import img8 from "../../../../assets/thewaterfront/img8.webp";
+import img9 from "../../../../assets/thewaterfront/img9.webp";
+import img10 from "../../../../assets/thewaterfront/img10.webp";
 
 const showcaseItems = [
   {
