@@ -1,20 +1,6 @@
-import { supabase, SUPABASE_TABLE } from '@/api/supabase';
+import { postsApi, type ApiBlogPost } from '@/api/client';
 
-export interface SupabaseBlogPost {
-  id: string;
-  thumbnail_url: string | null;
-  slug: string;
-  meta_title: string | null;
-  meta_description: string | null;
-  header: string;
-  sub_header: string | null;
-  body: string;
-  published: boolean;
-  published_at: string | null;
-  created_at: string;
-  updated_at: string;
-  read_time_minutes: number | null;
-}
+export type SupabaseBlogPost = ApiBlogPost;
 
 export interface BlogPostUI {
   id: string;
@@ -74,50 +60,25 @@ export async function fetchPublishedPosts(
   page: number = 0,
   pageSize: number = 6
 ): Promise<BlogPostUI[]> {
-  const now = new Date().toISOString();
-  const { data, error } = await supabase
-    .from(SUPABASE_TABLE.BLOG_POSTS)
-    .select('*')
-    .eq('published', true)
-    .lte('published_at', now)
-    .order('published_at', { ascending: false })
-    .range(page * pageSize, (page + 1) * pageSize - 1);
-
-  if (error || !data || data.length === 0) {
+  const res = await postsApi.listPublished(page, pageSize);
+  if (!res.success || !res.data || res.data.length === 0) {
     return [];
   }
-
-  return data.map(mapSupabasePostToBlogPost);
+  return res.data.map(mapSupabasePostToBlogPost);
 }
 
 export async function fetchPublishedPostsCount(): Promise<number> {
-  const now = new Date().toISOString();
-  const { count, error } = await supabase
-    .from(SUPABASE_TABLE.BLOG_POSTS)
-    .select('*', { count: 'exact', head: true })
-    .eq('published', true)
-    .lte('published_at', now);
-
-  if (error || !count) {
+  const res = await postsApi.countPublished();
+  if (!res.success || !res.data) {
     return 0;
   }
-
-  return count;
+  return res.data.count;
 }
 
 export async function fetchPostBySlug(slug: string): Promise<BlogPostUI | null> {
-  const now = new Date().toISOString();
-  const { data, error } = await supabase
-    .from(SUPABASE_TABLE.BLOG_POSTS)
-    .select('*')
-    .eq('slug', slug)
-    .eq('published', true)
-    .lte('published_at', now)
-    .single();
-
-  if (error || !data) {
+  const res = await postsApi.getPublishedBySlug(slug);
+  if (!res.success || !res.data) {
     return null;
   }
-
-  return mapSupabasePostToBlogPost(data);
+  return mapSupabasePostToBlogPost(res.data);
 }

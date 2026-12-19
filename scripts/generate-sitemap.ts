@@ -1,6 +1,5 @@
 import fs from 'fs';
 import path from 'path';
-import { createClient } from '@supabase/supabase-js';
 
 // Load environment variables manually from .env if not already present
 const envPath = path.resolve(process.cwd(), '.env');
@@ -24,10 +23,9 @@ if (fs.existsSync(envPath)) {
   });
 }
 
-const supabaseUrl = process.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY;
+const apiUrl = process.env.VITE_API_URL?.replace(/\/+$/, '');
 
-const SITE_URL = 'https://www.kalamangala.com';
+const SITE_URL = process.env.SITE_URL || 'https://www.kalamangala.com';
 const currentDate = new Date().toISOString().split('T')[0];
 
 const staticPages = [
@@ -112,34 +110,30 @@ interface BlogPost {
 }
 
 async function fetchBlogPosts(): Promise<BlogPost[]> {
-  if (!supabaseUrl || !supabaseAnonKey) {
-    console.warn('Supabase credentials missing. Using fallback blog slugs.');
+  if (!apiUrl) {
+    console.warn('VITE_API_URL missing. Using fallback blog slugs.');
     return fallbackBlogSlugs.map(slug => ({ slug }));
   }
 
   try {
-    const supabase = createClient(supabaseUrl, supabaseAnonKey);
-    const now = new Date().toISOString();
-    const { data, error } = await supabase
-      .from('blog_posts')
-      .select('slug, published_at, updated_at, created_at')
-      .eq('published', true)
-      .lte('published_at', now);
-
-    if (error) {
-      console.error('Supabase query error:', error.message);
+    const res = await fetch(`${apiUrl}/api/posts/sitemap`);
+    if (!res.ok) {
+      console.error('API sitemap query error:', res.status);
       return fallbackBlogSlugs.map(slug => ({ slug }));
     }
+
+    const json = (await res.json()) as { success?: boolean; data?: BlogPost[] };
+    const data = json.data;
 
     if (!data || data.length === 0) {
-      console.warn('No published posts found in Supabase. Using fallback blog slugs.');
+      console.warn('No published posts found from API. Using fallback blog slugs.');
       return fallbackBlogSlugs.map(slug => ({ slug }));
     }
 
-    console.log(`Fetched ${data.length} published blog posts from Supabase.`);
+    console.log(`Fetched ${data.length} published blog posts from API.`);
     return data;
   } catch (e) {
-    console.error('Failed to fetch from Supabase:', e);
+    console.error('Failed to fetch from API:', e);
     return fallbackBlogSlugs.map(slug => ({ slug }));
   }
 }

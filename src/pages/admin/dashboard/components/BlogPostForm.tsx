@@ -1,7 +1,7 @@
 import { type JSX, useState } from 'react';
 import { X, Eye, EyeOff } from 'lucide-react';
 import Button from '@/components/button';
-import { supabase, SUPABASE_TABLE } from '@/api/supabase';
+import { postsApi } from '@/api/client';
 import type { SupabaseBlogPost } from '@/pages/blog/data/blogPostsSupabase';
 import { RichTextEditor } from './RichTextEditor';
 import { toast } from '@/store/useToastStore';
@@ -102,24 +102,12 @@ export function BlogPostForm({ post, onClose, onSuccess }: BlogPostFormProps): J
   };
 
   const uploadImage = async (file: File): Promise<string | null> => {
-    const fileName = `${Date.now()}-${file.name}`;
-    const { error } = await supabase.storage
-      .from('blog-images')
-      .upload(fileName, file, {
-        cacheControl: '3600',
-        upsert: false,
-      });
-
-    if (error) {
-      console.error('Upload error:', error);
+    const res = await postsApi.uploadImage(file);
+    if (!res.success || !res.data?.url) {
+      console.error('Upload error:', res.error);
       return null;
     }
-
-    const { data: { publicUrl } } = supabase.storage
-      .from('blog-images')
-      .getPublicUrl(fileName);
-
-    return publicUrl;
+    return res.data.url;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -167,25 +155,20 @@ export function BlogPostForm({ post, onClose, onSuccess }: BlogPostFormProps): J
       };
 
       if (post?.id) {
-        const { error } = await supabase
-          .from(SUPABASE_TABLE.BLOG_POSTS)
-          .update(postData)
-          .eq('id', post.id);
+        const res = await postsApi.update(post.id, postData);
 
-        if (error) {
-          console.error('Update error:', error);
-          toast.error('Update failed', error.message);
+        if (!res.success) {
+          console.error('Update error:', res.error);
+          toast.error('Update failed', res.error || 'Failed to update post');
           setIsLoading(false);
           return;
         }
       } else {
-        const { error } = await supabase
-          .from(SUPABASE_TABLE.BLOG_POSTS)
-          .insert([postData]);
+        const res = await postsApi.create(postData);
 
-        if (error) {
-          console.error('Insert error:', error);
-          toast.error('Create failed', error.message);
+        if (!res.success) {
+          console.error('Insert error:', res.error);
+          toast.error('Create failed', res.error || 'Failed to create post');
           setIsLoading(false);
           return;
         }
@@ -404,7 +387,7 @@ export function BlogPostForm({ post, onClose, onSuccess }: BlogPostFormProps): J
                     )}
                     <input
                       type="file"
-                      accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml,image/avif,application/pdf"
+                      accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
                       onChange={handleImageChange}
                       className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                     />
@@ -507,10 +490,13 @@ export function BlogPostForm({ post, onClose, onSuccess }: BlogPostFormProps): J
                       published: false,
                       published_at: null,
                     };
-                    if (post?.id) {
-                      await supabase.from(SUPABASE_TABLE.BLOG_POSTS).update(postData).eq('id', post.id);
-                    } else {
-                      await supabase.from(SUPABASE_TABLE.BLOG_POSTS).insert([postData]);
+                    const res = post?.id
+                      ? await postsApi.update(post.id, postData)
+                      : await postsApi.create(postData);
+                    if (!res.success) {
+                      toast.error('Draft save failed', res.error || 'Failed to save draft.');
+                      setIsLoading(false);
+                      return;
                     }
                     onSuccess();
                     onClose();

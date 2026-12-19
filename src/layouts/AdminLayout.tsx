@@ -1,7 +1,7 @@
 import { type JSX, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { LogOut, LayoutDashboard } from 'lucide-react';
-import { supabase } from '@/api/supabase';
+import { useAdminStore } from '@/store/useAdminStore';
 import Button from '@/components/button';
 import { Toaster } from '@/components/ui/Toaster';
 
@@ -10,8 +10,10 @@ interface AdminLayoutProps {
 }
 
 export function AdminLayout({ children }: AdminLayoutProps): JSX.Element {
+  const logout = useAdminStore((s) => s.logout);
+
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    await logout();
     window.location.href = '/admin-kalamangala';
   };
 

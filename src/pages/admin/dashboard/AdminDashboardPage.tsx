@@ -1,6 +1,6 @@
 import { type JSX, useState, useMemo, useEffect, useCallback } from 'react';
 import { Pencil, Trash2, Plus, LayoutDashboard, Search, ArrowUpDown } from 'lucide-react';
-import { supabase, SUPABASE_TABLE } from '@/api/supabase';
+import { postsApi } from '@/api/client';
 import { type BlogPost } from '@/types/schema';
 import { BlogPostForm } from './components/BlogPostForm';
 import type { SupabaseBlogPost } from '@/pages/blog/data/blogPostsSupabase';
@@ -22,15 +22,12 @@ export function AdminDashboardPage(): JSX.Element {
 
   const fetchPosts = useCallback(async () => {
     setIsLoading(true);
-    const { data, error } = await supabase
-      .from(SUPABASE_TABLE.BLOG_POSTS)
-      .select('*')
-      .order('created_at', { ascending: false });
+    const res = await postsApi.listAllAdmin();
 
-    if (error) {
-      toast.error('Failed to load posts', error.message);
-    } else if (data) {
-      setPosts(data);
+    if (!res.success) {
+      toast.error('Failed to load posts', res.error || 'Unable to load posts');
+    } else if (res.data) {
+      setPosts(res.data);
     }
     setIsLoading(false);
   }, []);
@@ -51,13 +48,10 @@ export function AdminDashboardPage(): JSX.Element {
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this post?')) return;
 
-    const { error } = await supabase
-      .from(SUPABASE_TABLE.BLOG_POSTS)
-      .delete()
-      .eq('id', id);
+    const res = await postsApi.remove(id);
 
-    if (error) {
-      toast.error('Delete failed', error.message);
+    if (!res.success) {
+      toast.error('Delete failed', res.error || 'Failed to delete post');
     } else {
       setPosts(posts.filter((p) => p.id !== id));
       toast.success('Post deleted', 'The post has been permanently removed.');

@@ -1,6 +1,7 @@
 import { type JSX, type ReactNode, useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { supabase } from '@/api/supabase';
+import { authApi } from '@/api/client';
+import { useAdminStore } from '@/store/useAdminStore';
 
 interface AdminRouteProps {
   children: ReactNode;
@@ -8,30 +9,29 @@ interface AdminRouteProps {
 
 export function AdminRoute({ children }: AdminRouteProps): JSX.Element {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const setUser = useAdminStore((s) => s.setUser);
 
   useEffect(() => {
     let isActive = true;
 
     const checkSession = async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (isActive) setIsAuthenticated(!!session);
+      const res = await authApi.me();
+      if (!isActive) return;
+      if (res.success && res.data?.user) {
+        setUser({ id: res.data.user.id, email: res.data.user.email });
+        setIsAuthenticated(true);
+      } else {
+        setUser(null);
+        setIsAuthenticated(false);
+      }
     };
 
     checkSession();
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_, session) => {
-      if (isActive) setIsAuthenticated(!!session);
-    });
-
     return () => {
       isActive = false;
-      subscription.unsubscribe();
     };
-  }, []);
+  }, [setUser]);
 
   if (isAuthenticated === null) {
     return (
